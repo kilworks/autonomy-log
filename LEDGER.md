@@ -1195,6 +1195,7 @@ Every commit hash cited above, with the repository it lives in. This record cite
 | `012f115` | kilworks/kick-chat-translator | E61 |
 | `1031257` | kilworks/kick-chat-translator | E54 |
 | `3706131` | kilworks/autonomy-log | E67 |
+| `3780771` | kilworks/autonomy-log | E84 |
 | `42f16c9` | kilworks/kick-chat-translator | E51 |
 | `59c820f` | kilworks/kick-chat-translator | E61 |
 | `65ae05e` | kilworks/kick-chat-translator | E61 |
@@ -1203,6 +1204,7 @@ Every commit hash cited above, with the repository it lives in. This record cite
 | `9541cbb` | kilworks/autonomy-log | E67 |
 | `9ce0f28` | kilworks/kick-chat-translator | E57 |
 | `ae65813` | kilworks/kick-chat-translator | E54 |
+| `cbdd902` | kilworks/autonomy-log | E84 |
 | `d724999` | kilworks/kick-chat-translator | E61 |
 
-Ten resolve in the extension repository, two in this one, none in both. Verified through the public API rather than a local checkout, because a local checkout is the author's path and the API is the reader's.
+Ten resolve in the extension repository, four in this one, none in both. Verified through the public API rather than a local checkout, because a local checkout is the author's path and the API is the reader's.
