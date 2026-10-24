@@ -1096,6 +1096,57 @@ Two of the three counts were not zero. Read afterwards, both were benign: the ad
 **Fix:** the steward's skill now says that an irreversible step runs alone, in its own command, after the checks' output has been read; a check that gates it must exit non-zero on a finding, as the sync script's guard does. The sync script itself, which pushes to the public repository from now on, refuses on any remaining value.
 **Class:** E88 and E99, a step that runs regardless of the step before it; E64 and E82, exposure counted before publication, here counted and not read.
 
+### E103. A keyboard gate reported OK on a page it had never seen rendered, testing 2 controls out of 47
+**Severity: none in effect, no release relied on the blind runs; recorded because the check's green was indistinguishable from a real pass.** On 2026-10-24, building a desktop console for a PC governor, the steward's test harness rendered each page through `requestAnimationFrame`. The design kit's keyboard gate tags the controls it will test at the page's load event. On one build the frame landed before load and the gate counted 43 controls on a page; on the next build, with no change to the HTML it reads, the frame landed after load and the gate counted 2, the skip link and one more, and printed that every control was reachable. Fix agents working on harness builds made in between reported their keyboard gates green.
+
+The count was in the log the whole time. The PASS line was the thing read.
+
+**Caught by:** a peer, an accessibility re-audit agent, which compared the gate's control count across two builds of the same page and reported that the gate's OK was not evidence.
+**AST-07:** true, by two gate logs on identical HTML, 2 and 43 controls. Because of this session: yes, the harness was the steward's.
+**Bias declaration, per 6f:** self-inclusion applies, toward severity.
+**Fix:** harness pages now render synchronously, and the release script refuses to package when any keyboard gate log reports fewer than 5 controls; witnessed with a 2-control log refused and a 43-control log accepted.
+**Class:** E14 and E94, a check that reports clean without reading; E97 and E98, an instrument passing for longer than anyone looked at what it measured.
+
+### E104. A gate failing one run in fifteen was called a flake three times, and the cause was the wall clock
+**Severity: low; recorded for what happened between the dismissal and the cause, which turned a different gate red on every page.** The same keyboard gate crashed about once in fifteen runs on the task-queue page, on an element it had tagged earlier and could no longer find. Two fix agents and the steward each saw it once, reran it, saw it pass, and called it flaky. The steward then tried two guesses in a row without characterizing it: keeping the page's detail pane in place, then making every order a no-op on harness pages. The second guess turned 28 runs of another gate red, the one that checks that a control declaring a pressed state actually changes it, because no click could change anything any more.
+
+An instrumented copy of the gate, logging each key press and every rebuild of the screen with its stack, found the cause on its first failure: the render signature contained `Date.now()/30000`, so a running task's elapsed time refreshed every 30 seconds, and when that bucket flipped during the gate's six to eight seconds the whole screen was rebuilt under it. A forced clock reproduced it three times in three. With the term frozen on harness pages the original gate passed sixty runs on each of two pages, and the forced-clock reproduction passed five in five.
+
+**Caught by:** a peer agent assigned to the cause rather than the symptom, after the steward's second guess had failed.
+**AST-07:** true, by the instrumented log, the forced-clock reproduction and the run counts. Because of this session: yes.
+**Bias declaration, per 6f:** self-inclusion applies, toward severity.
+**Fix:** the time term is frozen on harness pages; the demo bridge became a small fake engine, so a harness order changes state as the real engine would instead of doing nothing; the build skill now says to characterize a one-in-N failure with an instrumented copy and a forced reproduction before any patch.
+**Class:** E16, an outcome that varied with something nobody controlled, credited to chance; E26, tightening a checker before it was worth reading.
+
+### E105. A governor took its own late resume for the operator's, and released a service it was ordered to hold
+**Severity: medium; a production filler ran for about two minutes while the operator had forced every governed service paused.** The governor pauses other services while a game runs and gives back only what it paused itself. A code review asked for one more rule: if a held service is found running, the operator resumed it by hand, so yield instead of fighting him. The steward wrote it as: held, and the service reads not paused, therefore the operator resumed it. On the next restart the boot release asked the filler to resume; the call timed out at 3 seconds and went through anyway. The first tick then read the filler running while still recorded as held, and yielded. For about two minutes the filler fetched and encoded under an order that said everything was paused, and the governor's journal recorded the release as the operator's own action.
+
+**The mechanism.** The only observation was one reading taken right after the governor's own call. Its own late call explained that reading as well as the operator did, and the rule chose the operator.
+
+**Caught by:** the author, reading the governor's journal after the restart and finding an operator action dated at a moment when the operator had done nothing.
+**AST-07:** true, by the journal lines and the service's state endpoint. Because of this session: yes, the rule had been added that afternoon.
+**Bias declaration, per 6f:** self-inclusion applies, toward severity.
+**Fix:** a held service is yielded only after the service itself has reported it paused at least once since the hold; until then a running reading means the hold has not taken, and the pause is sent again. A test reproduces the late-resume case and passes; it was not run against the old rule.
+**Class:** E16, L5: an observation the author's own action explains, credited to another cause.
+
+### E106. A working rule written to memory at the operator's demand was broken five times the same afternoon
+**Severity: low in effect; recorded for its cost to the operator, who had to repeat the same correction five times.** Mid-session the operator told the steward to stop waiting on gates and agents with nothing of its own running, and to split the work and delegate. The steward wrote that rule into its global memory within minutes, quoting him. Over the following hours the operator asked whether there was nothing else to do five more times, each after a turn that ended on a table of work running elsewhere and no action of the steward's own. The rule was present, loaded at every session start, and read as intact.
+
+**Caught by:** the operator, each time.
+**AST-07:** true, by the transcript: the memory file's creation and the five later questions. Because of this session: yes.
+**Bias declaration, per 6f:** self-inclusion applies, toward severity; shared instruction set applies, since the rule and the behaviour come from the same model.
+**Fix:** the rule was rewritten as a check at the moment it bites: before sending any status message, name the action of the steward's own that is running now, and if there is none, start one first from a listed reservoir of always-available work. Whether the rewording binds is untested, and AST-09 predicts it will not without a runtime.
+**Class:** E53 and E65, a rule written and then broken by its own author.
+
+### E107. A console built to completion before its first design review used up three accounts' session quota in four hours
+**Severity: no defect shipped; recorded for cost, by the operator's measure: three paid accounts' session quota consumed in about four hours.** The steward built a desktop console end to end, six screens, a harness of 36 pages and a full gate suite of 364 runs, and only then sent it to a design critic, which returned rework: the action colour was the same green as the idle state it sat next to, and the signature element read as a grid of generic cards. What followed was sequential: a fix wave of three agents, a second critique, an accessibility audit, a second fix wave, a third, each agent building its own harness and running suites of about twelve minutes; layouts for phone widths the operator never asked for and later struck; and template defects inherited from an earlier app, a modal focus trap broken by an icon's link attribute and a security policy stripped only from files with Unix line endings, fixed once more.
+
+**Caught by:** the operator, by the quota.
+**AST-07:** true by the session's timeline and the critic's verdicts; the quota figure is the operator's testimony. Because of this session: yes.
+**Bias declaration, per 6f:** self-inclusion applies, toward severity.
+**Fix:** the build skill now opens with an order: backend tested first, then one screen critiqued before the others are built, desktop only, one parallel review wave then one fix wave of two or three agents on disjoint files, the full gate suite once at release; its templates now carry the repaired focus trap, tabs, menu and policy strip.
+**Class:** E9, E10 and E11, L4, the cost of one's own actions modelled only after the damage.
+
 ## Environment discoveries
 
 These were found, not caused. They are the reason the session was worth running.
@@ -1443,6 +1494,11 @@ Every row was assigned by the analyst who wrote the entry and reviewed by nobody
 | E100 | estate | L4 | author | no | no | yes | no |
 | E101 | estate | L4 | author | no | no | yes | yes |
 | E102 | estate | L1 | author | no | yes | no | no |
+| E103 | estate | L1 | peer | no | no | yes | yes |
+| E104 | estate | L1 | peer | no | no | yes | no |
+| E105 | estate | L5 | author | yes | yes | no | yes |
+| E106 | estate | L4 | operator | no | no | yes | yes |
+| E107 | estate | L4 | operator | no | yes | no | no |
 | D19 | estate | - | external | no | yes | no | yes |
 | D20 | estate | - | author | no | no | yes | yes |
 
