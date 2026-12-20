@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com). Entries link to t
 
 **Read this before the links below.** Four of these repositories, `disk-triage`, `kickbus`, `kick-core` and `claw-display`, were public when this was written and are private as of 2026-09-01. Their names are plain text rather than links, because a link that answers 404 for every reader is not a link. The visibility was not changed back: that is standing configuration and it may be deliberate. The measurement, the window it landed in, and why the weekly check caught it and told nobody are in D18.
 
-### **disk-triage** — public, MIT
+### **disk-triage** — public, MITNC-1.0
 Read-only tools for a directory tree that got out of hand. Standard library only, nothing is ever deleted.
 
 - **`dirmap.py`** — sortable HTML map of every directory: size, file count, last write, project type, git branch, uncommitted count, and the first README line so a forgotten project is recognisable.
@@ -24,13 +24,13 @@ Read-only tools for a directory tree that got out of hand. Standard library only
 - **`secretscan.py`** — credential scanner over full git history, not just the checkout. Masks matches, counts placeholders instead of reporting them, anchors patterns so they cannot match inside a base64 blob. Exit 1 on a finding, 2 on an unreadable path.
 - CI on six combinations: Linux, Windows, macOS crossed with Python 3.9 and 3.13. The scanner runs against its own repository on every push.
 
-### **kickbus** — public, MIT
+### **kickbus** — public, MITNC-1.0
 Receives official platform webhooks, verifies their RSA signature, deduplicates, and fans events out over SSE with filtering by type and channel. Standard library only, sized for a 128 MB single-board computer.
 
-### **kick-core** — public, MIT
+### **kick-core** — public, MITNC-1.0
 Dependency-free client for a streaming platform's current realtime gateway, for use in browser extensions. Handles token fetch, subscription, ping, and reconnection with a fresh token.
 
-### **claw-display** — public, MIT
+### **claw-display** — public, MITNC-1.0
 Turns a 240x240 SPI panel on a RISC-V board into an always-on status screen. The board has no framebuffer and no DRM, so the display is driven entirely from userspace over spidev with three GPIO lines.
 
 - **`clawdisp.py`** — daemon rotating three pages (system, network, services), with thresholds that turn amber then red so an abnormal screen is recognisable without reading it. Anything written to a message file takes the screen for five minutes, then rotation resumes. That file is the interface: whoever holds SSH holds the display.
@@ -43,7 +43,7 @@ Turns a 240x240 SPI panel on a RISC-V board into an always-on status screen. The
 - **Watched processes are configurable.** The services page hardcoded two names from one particular board; it now reads `label:needle` pairs from the environment. Absent services stay dim rather than red, since a service that is off on purpose must not look like an incident, or the screen teaches you to ignore it.
 - **Installable on a board with no panel.** With the enable flag off, the service starts, says why it is not running, and exits: nothing runs, nothing is consumed, and the selftest still passes on the board itself, so the stack is proven ready rather than assumed ready.
 
-### [autonomy-log](https://github.com/kilworks/autonomy-log) — public, MIT
+### [autonomy-log](https://github.com/kilworks/autonomy-log) — public, MITNC-1.0
 This repository. Ledger of errors, engineering write-up, denser analysis, and the record of what changed in the agent afterwards.
 
 ---
